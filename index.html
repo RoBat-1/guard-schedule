@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جدول خدمة الحرس - مبنى المقر العام</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Arial', sans-serif; background: #f0f0f0; direction: rtl; }
+
+  .toolbar {
+    background: #1a3c5e; color: white; padding: 10px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    flex-wrap: wrap; gap: 8px;
+  }
+  .toolbar h2 { font-size: 16px; }
+  .toolbar-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    padding: 8px 18px; border: none; border-radius: 4px;
+    cursor: pointer; font-size: 14px; font-weight: bold;
+  }
+  .btn-save { background: #27ae60; color: white; }
+  .btn-clear { background: #e74c3c; color: white; }
+  .btn-print { background: #f39c12; color: white; }
+  .btn:hover { opacity: 0.85; }
+
+  .page {
+    width: 210mm; min-height: 297mm;
+    margin: 15px auto; background: white;
+    padding: 15mm 12mm; box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    font-size: 10pt;
+  }
+
+  /* Header */
+  .page-header { display: flex; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+  .header-right { text-align: right; font-size: 9pt; line-height: 1.6; }
+  .header-left { text-align: left; font-size: 9pt; line-height: 1.8; }
+  .header-left label { font-weight: bold; margin-left: 4px; }
+
+  /* Main title */
+  .main-title {
+    text-align: center; font-weight: bold; font-size: 12pt;
+    border: 2px solid #000; padding: 5px; margin: 8px 0;
+  }
+  .sub-title {
+    text-align: center; font-size: 9.5pt; border: 1px solid #000;
+    padding: 4px; margin-bottom: 10px; background: white;
+  }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+  th, td { border: 1px solid #000; padding: 2px 4px; text-align: center; font-size: 8.5pt; vertical-align: middle; }
+  th { background: white; font-weight: bold; font-size: 9pt; }
+  .section-header {
+    background: white; font-weight: bold; text-align: center;
+    font-size: 10pt; padding: 4px;
+  }
+
+  /* Editable inputs */
+  input[type="text"] {
+    width: 100%; border: none; outline: none; background: transparent;
+    text-align: center; font-family: inherit; font-size: 8.5pt;
+    padding: 1px; color: #000;
+  }
+  input[type="text"]:focus { background: #fff9c4; }
+  input[type="date"] {
+    border: none; outline: none; background: transparent;
+    font-family: inherit; font-size: 9pt; color: #000;
+  }
+  input[type="date"]:focus { background: #fff9c4; }
+
+  .field-inline { display: flex; align-items: center; gap: 4px; }
+  .field-inline label { white-space: nowrap; font-size: 9pt; }
+  .field-inline input { flex: 1; border-bottom: 1px solid #000; }
+
+  /* Time slot header */
+  .time-hdr { font-size: 7.5pt; }
+
+  /* ── Mobile ── */
+  @media (max-width: 700px) {
+    body { background: #fff; }
+    .toolbar { padding: 8px 12px; }
+    .toolbar h2 { font-size: 13px; }
+    .btn { padding: 7px 12px; font-size: 12px; }
+
+    .page {
+      width: 100%; min-height: unset;
+      margin: 0; padding: 12px 10px;
+      box-shadow: none; font-size: 9pt;
+    }
+
+    .page-header { flex-direction: column; gap: 6px; }
+    .header-right, .header-left { text-align: right; font-size: 9pt; }
+
+    .main-title { font-size: 11pt; }
+    .sub-title { font-size: 9pt; line-height: 1.8; }
+    .sub-title input[type="text"], .sub-title input[type="date"] {
+      font-size: 9pt;
+    }
+
+    /* Make wide tables horizontally scrollable */
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    th, td { font-size: 8pt; padding: 3px 4px; min-width: 36px; }
+    th { font-size: 8.5pt; }
+    .section-header { font-size: 9.5pt; }
+    .time-hdr { font-size: 7pt; }
+
+    input[type="text"] { font-size: 8pt; min-height: 22px; }
+
+    .footer-block { justify-content: flex-end !important; }
+  }
+
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 6mm;
+    }
+    html, body { 
+      background: white !important; 
+      width: 210mm !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .toolbar { display: none !important; }
+    .page {
+      margin: 0 !important;
+      padding: 4mm 5mm !important;
+      box-shadow: none !important;
+      width: 210mm !important;
+      min-height: unset !important;
+      font-size: 7pt !important;
+    }
+    th, td { font-size: 6.5pt !important; padding: 1px 2px !important; }
+    th { font-size: 7pt !important; }
+    .section-header { font-size: 7.5pt !important; padding: 2px !important; }
+    .main-title { font-size: 9pt !important; padding: 3px !important; margin: 4px 0 !important; }
+    .sub-title { font-size: 7.5pt !important; padding: 2px !important; margin-bottom: 5px !important; }
+    table { margin-bottom: 4px !important; }
+    .page-header { 
+      margin-bottom: 4px !important;
+      flex-direction: row !important;
+      gap: 8px !important;
+    }
+    .header-right, .header-left { 
+      font-size: 7pt !important; 
+      line-height: 1.4 !important;
+    }
+    .header-right { text-align: right !important; }
+    .header-left { text-align: left !important; }
+    input[type="text"] { font-size: 6.5pt !important; }
+    input[type="text"]:focus, input[type="date"]:focus { background: transparent !important; }
+    input[type="date"] { font-size: 7pt !important; }
+    .field-inline label { font-size: 7pt !important; }
+    
+    /* Override any mobile styles when printing */
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <h2>🗓️ جدول خدمة الحرس - مبنى المقر العام</h2>
+  <div class="toolbar-btns">
+    <button class="btn btn-save" onclick="savePDF()">💾 حفظ كـ PDF</button>
+    <button class="btn btn-print" onclick="window.print()">🖨️ طباعة</button>
+    <button class="btn btn-clear" onclick="clearForm()">🗑️ مسح الكل</button>
+  </div>
+</div>
+
+<div class="page" id="formPage">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-right">
+      <div>المديرية العامة لأمن الدولة</div>
+      <div>شـعبة الشؤون الأمنية</div>
+      <div><u>قسم التدخل و المدافعة</u></div>
+      <div class="header-left">
+        <div class="field-inline">
+          <label>العدد:</label>
+          <input type="text" id="h_number" placeholder="الرقم" style="width:26px; border-bottom:none; flex:0 0 auto;">
+          <span>/٥٠٤ ح ت</span>
+        </div>
+        <div class="field-inline">
+          <label>التاريخ:</label>
+          <input type="date" id="h_date" style="border-bottom:none; width:110px; flex:0 0 auto;">
+        </div>
+        <div class="field-inline">
+          <label>عدد اليومي للعناصر:</label>
+          <input type="text" id="h_daily_count" placeholder="العدد" style="border-bottom:none; width:80px; flex:0 0 auto;">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Title -->
+  <div class="main-title">جدول خدمة الحرس في مبنى المقر العام</div>
+
+  <!-- القيادة العليا للمناوبة -->
+  <table>
+    <tr><td colspan="4" class="section-header" style="text-align:center;">القيادة العليا للمناوبة</td></tr>
+    <tr>
+      <th>ضابط الدوام</th>
+      <td><input type="text" id="q1_dawaem" placeholder="اسم ضابط الدوام"></td>
+      <th>رئيس الحرس</th>
+      <td><input type="text" id="q1_chief" placeholder="اسم رئيس الحرس"></td>
+    </tr>
+    <tr>
+      <th>رتيب الإنضباط</th>
+      <td><input type="text" id="q1_rank" placeholder="الرتبة"></td>
+      <th>دورية التفتيش</th>
+      <td><input type="text" id="q1_inspection" placeholder="أسماء دورية التفتيش"></td>
+    </tr>
+  </table>
+
+  <!-- المداخل الرئيسية -->
+  <div class="table-scroll">
+  <table>
+    <tr><td colspan="4" class="section-header">المداخل الرئيـسيـة</td></tr>
+    <tr>
+      <th>الموقع / المهمة</th>
+      <th class="time-hdr">١٠:٠٠→١٤:٠٠ - ٢٢:٠٠→٢:٠٠</th>
+      <th class="time-hdr">١٤:٠٠→١٨:٠٠ - ٢:٠٠→٦:٠٠</th>
+      <th class="time-hdr">١٨:٠٠→٢٢:٠٠ - ٦:٠٠→١٠:٠٠</th>
+    </tr>
+    <tr>
+      <th>عريف البدل</th>
+      <td><input type="text" id="m1_t1"></td><td><input type="text" id="m1_t2"></td>
+      <td><input type="text" id="m1_t3"></td>
+    </tr>
+    <tr>
+      <th>المدخل الرئيسي</th>
+      <td><input type="text" id="m2_t1"></td><td><input type="text" id="m2_t2"></td>
+      <td><input type="text" id="m2_t3"></td>
+    </tr>
+    <tr>
+      <th>عنصر تفتيش</th>
+      <td><input type="text" id="m3_t1"></td><td><input type="text" id="m3_t2"></td>
+      <td><input type="text" id="m3_t3"></td>
+    </tr>
+    <tr>
+      <th>عارضة خلفية</th>
+      <td><input type="text" id="m4_t1"></td><td><input type="text" id="m4_t2"></td>
+      <td><input type="text" id="m4_t3"></td>
+    </tr>
+    <tr>
+      <th>عارضة أمامية</th>
+      <td><input type="text" id="m5_t1"></td><td><input type="text" id="m5_t2"></td>
+      <td><input type="text" id="m5_t3"></td>
+    </tr>
+  </table>
+  </div>
+
+  <!-- خفر المداخل والنقاط الأمنية -->
+  <table>
+    <tr><td colspan="4" class="section-header">خفر المداخل والنقاط الأمنية</td></tr>
+    <tr>
+      <th>خفير المدخل الجنوبي</th>
+      <td><input type="text" id="kh2_a"></td>
+      <td><input type="text" id="kh2_b"></td>
+      <td><input type="text" id="kh2_c"></td>
+    </tr>
+    <tr>
+      <th>خفير المدخل الغربي</th>
+      <td><input type="text" id="kh3_a"></td>
+      <td><input type="text" id="kh3_b"></td>
+      <td><input type="text" id="kh3_c"></td>
+    </tr>
+    <tr>
+      <th>خفير مدخل الغربي البحري</th>
+      <td><input type="text" id="kh4_a"></td>
+      <td><input type="text" id="kh4_b"></td>
+      <td><input type="text" id="kh4_c"></td>
+    </tr>
+    <tr>
+      <th>خفير مدخل الاليات</th>
+      <td><input type="text" id="kh5_a"></td>
+      <td><input type="text" id="kh5_b"></td>
+      <td><input type="text" id="kh5_c"></td>
+    </tr>
+    <tr>
+      <th>خفير درج الاليات</th>
+      <td><input type="text" id="kh5_stair_a"></td>
+      <td><input type="text" id="kh5_stair_b"></td>
+      <td><input type="text" id="kh5_stair_c"></td>
+    </tr>
+  </table>
+
+  <!-- مداخل أخرى -->
+  <table>
+    <tr><td colspan="6" class="section-header">مداخل أخرى</td></tr>
+    <tr><td colspan="6" style="text-align:center;">الفترة 7:30 -14:30</td></tr>
+    <tr>
+      <td colspan="3">مدخل المشاة</td>
+      <td colspan="3"><input type="text" id="mm1_edit"></td>
+    </tr>
+    <tr>
+      <td colspan="3">خفير ساحة المقر العام</td>
+      <td colspan="3"><input type="text" id="mm2_guard_edit"></td>
+    </tr>
+    <tr>
+      <td colspan="3">مدخل الموقف رقم (٤)</td>
+      <td colspan="3"><input type="text" id="mm3_edit"></td>
+    </tr>
+  </table>
+
+  <!-- خدمة المخزن والتغذية -->
+  <table>
+    <tr><td colspan="4" class="section-header">خدمة المخزن والتغذية</td></tr>
+    <tr>
+      <th>أمين المخزن</th>
+      <td><input type="text" id="mak1" placeholder="اسم أمين المخزن"></td>
+      <th>الفترة</th>
+      <td><input type="text" id="mak3" placeholder="الفترة"></td>
+    </tr>
+    <tr>
+      <th>رتيب التغذية</th>
+      <td><input type="text" id="mak4" placeholder="الاسم"></td>
+      <th>الفترة</th>
+      <td><input type="text" id="mak4_period" placeholder="الفترة"></td>
+    </tr>
+    <tr>
+      <th>كلفة التغذية</th>
+      <td><input type="text" id="mak6" placeholder="أسماء كلفة التغذية"></td>
+      <th>الفترة</th>
+      <td><input type="text" id="mak6_period" placeholder="الفترة"></td>
+    </tr>
+  </table>
+
+  <!-- مركز الدورة -->
+  <div class="table-scroll">
+  <table>
+    <tr><td colspan="4" class="section-header">مركـز الدورة</td></tr>
+    <tr>
+      <th>رئيس المركز</th>
+      <td colspan="3"><input type="text" id="md1_t1"></td>
+    </tr>
+    <tr>
+      <th>الموقع / المهمة</th>
+      <th class="time-hdr">١٠:٠٠→١٤:٠٠ - ٢٢:٠٠→٢:٠٠</th>
+      <th class="time-hdr">١٤:٠٠→١٨:٠٠ - ٢:٠٠→٦:٠٠</th>
+      <th class="time-hdr">١٨:٠٠→٢٢:٠٠ - ٦:٠٠→١٠:٠٠</th>
+    </tr>
+    <tr>
+      <th>خفير</th>
+      <td><input type="text" id="md2_t1"></td><td><input type="text" id="md2_t2"></td>
+      <td><input type="text" id="md2_t3"></td>
+    </tr>
+  </table>
+  </div>
+
+  <!-- الموقوفات والحجز -->
+  <table>
+    <tr><td colspan="3" class="section-header">الموقوفات والحجز</td></tr>
+    <tr>
+      <th style="width:30%">مأذونية</th>
+      <td colspan="2"><input type="text" id="wq1" placeholder="الاسم / التفاصيل"></td>
+    </tr>
+    <tr>
+      <th>توقيف نظارة</th>
+      <td colspan="2"><input type="text" id="wq3" placeholder="الاسم / التفاصيل"></td>
+    </tr>
+    <tr>
+      <th>استراحة مرضية</th>
+      <td colspan="2"><input type="text" id="wq4" placeholder="الاسم / التفاصيل"></td>
+    </tr>
+    <tr>
+      <th>فرار</th>
+      <td colspan="2"><input type="text" id="wq5" placeholder="الرقيب أول محمد شكر"></td>
+    </tr>
+  </table>
+
+  <!-- جدول الحجز حسب المدة -->
+  <div class="table-scroll">
+  <table style="width:100%">
+    <tr><td colspan="7" class="section-header">جدول الحجز حسب المدة</td></tr>
+    <tr>
+      <th>الحجز</th>
+      <th>٣ ساعات</th>
+      <th>٦ ساعات</th>
+      <th>٩ ساعات</th>
+      <th>١٢ ساعة</th>
+      <th>٢٠ ساعة</th>
+      <th>٢٤ ساعة</th>
+    </tr>
+    <tr>
+      <th>الأسماء</th>
+      <td><input type="text" id="hj_3"></td>
+      <td><input type="text" id="hj_6"></td>
+      <td><input type="text" id="hj_9"></td>
+      <td><input type="text" id="hj_12"></td>
+      <td><input type="text" id="hj_20"></td>
+      <td><input type="text" id="hj_24"></td>
+    </tr>
+  </table>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer-block" style="display:flex; justify-content:flex-end; margin-top:15px; font-size:9pt;">
+    <div style="text-align:center;">
+      <div>رئيس قسم التدخل والمدافعة</div>
+      <div>الرائد الإداري محمد عبد الفتاح</div>
+    </div>
+  </div>
+
+</div><!-- end .page -->
+
+<script>
+// ── Save as PDF ──────────────────────────────────────────────
+function savePDF() {
+  window.print();
+}
+
+// ── Clear Form ───────────────────────────────────────────────
+function clearForm() {
+  if (!confirm('هل تريد مسح جميع البيانات المُدخلة؟\nAre you sure you want to clear all data?')) return;
+  document.querySelectorAll('input[type="text"], input[type="date"]').forEach(el => el.value = '');
+}
+
+// ── Auto-save to localStorage ────────────────────────────────
+function autoSave() {
+  const data = {};
+  document.querySelectorAll('input[type="text"], input[type="date"]').forEach(el => {
+    if (el.id) data[el.id] = el.value;
+  });
+  localStorage.setItem('guard_schedule', JSON.stringify(data));
+}
+
+function autoLoad() {
+  const saved = localStorage.getItem('guard_schedule');
+  if (!saved) return;
+  const data = JSON.parse(saved);
+  Object.entries(data).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  });
+}
+
+// Auto-load on page open
+window.addEventListener('load', autoLoad);
+// Auto-save on every input change
+document.addEventListener('input', autoSave);
+</script>
+</body>
+</html>
